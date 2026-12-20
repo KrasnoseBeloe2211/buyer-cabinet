@@ -3,7 +3,7 @@ import { Controller, Get, Module, StreamableFile } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { readFileSync, createReadStream } from "node:fs";
-import { mkdir, writeFile } from "node:fs/promises";
+import { cp, mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { orderSchema } from "../contract";
 
@@ -37,12 +37,13 @@ async function main() {
   // Pages serves the same responses, including the original PDF bytes.
   await app.listen(0, "127.0.0.1");
   try {
-    await mkdir("dist/api", { recursive: true });
+    await cp("dist", "pages", { recursive: true });
+    await mkdir("pages/api", { recursive: true });
     for (const file of ["order.json", order.invoice.filename]) {
       const response = await fetch((await app.getUrl()) + "/api/" + file);
       if (!response.ok) throw Error("Export failed: " + file);
       await writeFile(
-        "dist/api/" + file,
+        "pages/api/" + file,
         Buffer.from(await response.arrayBuffer()),
       );
     }

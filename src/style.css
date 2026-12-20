@@ -768,3 +768,20 @@ dd {
     font-size: 21px;
   }
 }
+@media (max-width: 820px) {
+  td:nth-child(3)::before {
+    content: "Предложение поставщика";
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+}
+@media (max-width: 650px) {
+  .status h2 {
+    max-width: 73%;
+  }
+  .search input {
+    font-size: 16px;
+  }
+}
