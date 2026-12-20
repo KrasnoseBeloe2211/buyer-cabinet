@@ -1,3 +1,4 @@
+import { usePortalMotion } from "./motion";
 import {
   createContext,
   useContext,
@@ -17,20 +18,32 @@ import {
   Package,
   Download,
   Search,
-  Check,
+  ShoppingCart,
 } from "lucide-react";
 import { z } from "zod";
 import type { Account, Order } from "../contract";
 import { scenario, type Scene } from "./scenarios";
 import "./portal.css";
-const format = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 });
-export const money = (n: number) => format.format(n / 100) + " ₽";
+import {
+  CartContext,
+  AddItem,
+  Catalog,
+  Basket,
+  money,
+  type Quantities,
+} from "./Cart";
+
 const profileSchema = z.object({
   name: z.string().trim().max(80),
   email: z.email(),
   phone: z.string().max(30),
 });
+const quantitiesSchema = z.record(z.string(), z.int().min(1).max(9999));
 const localSchema = z.object({
+  cart: quantitiesSchema.default({}),
+  created: z
+    .array(z.object({ id: z.string(), quantities: quantitiesSchema }))
+    .default([]),
   favorites: z.array(z.int()),
   profile: profileSchema,
   drafts: z.array(
@@ -50,6 +63,8 @@ function load(order: Order): Local {
       favorites: [1, 5, 9],
       profile: { name: "", phone: "", email: order.payer.email },
       drafts: [],
+      cart: {},
+      created: [],
     };
   }
 }
@@ -104,7 +119,12 @@ export function Portal({
     return () => window.removeEventListener("hashchange", change);
   }, []);
   const [page, num] = route.split("/");
-  const active = nav.some(([k]) => k === page) ? page : "orders";
+  const active =
+    page === "cart" || page === "new"
+      ? "cart"
+      : nav.some(([k]) => k === page)
+        ? page
+        : "orders";
   function update(patch: Partial<Local>) {
     const state = { ...local, ...patch };
     setLocal(state);
@@ -115,7 +135,29 @@ export function Portal({
       setWarning(true);
     }
   }
-  const { favorites, drafts, profile } = local;
+  const { favorites, drafts, profile, cart, created } = local;
+  usePortalMotion(route, Object.keys(cart).length);
+  const changeCart = (cart: Quantities) => update({ cart });
+  function repeat(items: Item[]) {
+    const next = { ...cart };
+    for (const i of items)
+      next[i.id] = Math.min(9999, (next[i.id] ?? 0) + i.quantity);
+    changeCart(next);
+    location.hash = "cart";
+  }
+  const createdOrder = created.find((x) => x.id === num);
+  const visibleCreated = created.filter((d) => !filter && showCreated(d));
+  function showCreated(d: Local["created"][number]) {
+    return [
+      d.id,
+      ...o.items
+        .filter((i) => d.quantities[i.id])
+        .map((i) => i.clientName + " " + (i.supplierName ?? "")),
+    ]
+      .join(" ")
+      .toLowerCase()
+      .includes(query.trim().toLowerCase());
+  }
   const saved = {
     ids: favorites,
     toggle: (id: number) =>
@@ -208,9 +250,9 @@ export function Portal({
             Пример заявки без PDF.
           </p>
           <h3>Оплачено · {money(total(current.items))}</h3>
-          <a className="action" href={"#new/" + num}>
+          <button className="action" onClick={() => repeat(current.items)}>
             Повторить заявку
-          </a>
+          </button>
         </article>
         <Products scene={scene} />
       </main>
@@ -251,9 +293,18 @@ export function Portal({
         <div className="heading">
           <h1>Избранное</h1>
           {favorites.length > 0 && (
-            <a className="action" href="#new/favorites">
-              <Plus size={17} /> Создать заявку
-            </a>
+            <button
+              className="action"
+              onClick={() => {
+                changeCart({
+                  ...Object.fromEntries(favorites.map((id) => [id, 1])),
+                  ...cart,
+                });
+                location.hash = "cart";
+              }}
+            >
+              <ShoppingCart size={17} /> Все в корзину
+            </button>
           )}
         </div>
         <div className="cards">
@@ -273,6 +324,7 @@ export function Portal({
                 <strong>
                   {money(i.unitPriceKopecks!)} / {i.unit}
                 </strong>
+                <AddItem id={i.id} />
                 <a className="back" href={primary}>
                   К заявке № {o.number} →
                 </a>
@@ -290,44 +342,82 @@ export function Portal({
         )}
       </main>
     );
-  else if (page === "new" || (page === "draft" && draft)) {
-    const items =
-      num === "favorites"
-        ? o.items.filter((i) => favorites.includes(i.id))
-        : (current?.items ?? []);
+  else if (page === "created" && createdOrder)
     content = (
-      <Editor
-        key={route}
-        items={o.items}
-        initial={
-          draft?.quantities ??
-          Object.fromEntries(items.map((i) => [i.id, i.quantity]))
-        }
-        editing={!!draft}
-        save={(quantities) => {
-          update({
-            drafts: [
-              { id: draft?.id ?? Date.now().toString(), quantities },
-              ...drafts.filter((d) => d.id !== draft?.id),
-            ],
-          });
-          setFilter(1);
-          setQuery("");
-          location.hash = "orders";
-        }}
-        remove={() => {
-          update({ drafts: drafts.filter((d) => d.id !== draft?.id) });
-          setFilter(0);
-          location.hash = "orders";
-        }}
-      />
+      <Basket items={o.items} qty={createdOrder.quantities} number={num} />
     );
+  else if (page === "cart" || page === "new" || (page === "draft" && draft)) {
+    const editing = page === "cart" ? undefined : draft;
+    const qty = editing?.quantities ?? cart;
+    const change = editing
+      ? (quantities: Quantities) =>
+          update({
+            drafts: drafts.map((d) =>
+              d.id === editing.id ? { ...d, quantities } : d,
+            ),
+          })
+      : changeCart;
+    const clear = () =>
+      editing
+        ? { drafts: drafts.filter((d) => d.id !== editing.id) }
+        : { cart: {} };
+    content =
+      page === "new" ? (
+        <Catalog
+          items={o.items}
+          qty={qty}
+          change={change}
+          back={editing ? "#draft/" + editing.id : "#cart"}
+        />
+      ) : (
+        <Basket
+          items={o.items}
+          qty={qty}
+          number={editing?.id}
+          change={change}
+          submit={() => {
+            const id = "D-" + (created.length + 1);
+            update({
+              ...clear(),
+              created: [{ id, quantities: qty }, ...created],
+            });
+            setFilter(0);
+            setQuery("");
+            location.hash = "created/" + id;
+          }}
+          save={() => {
+            if (!editing)
+              update({
+                cart: {},
+                drafts: [
+                  { id: Date.now().toString(), quantities: qty },
+                  ...drafts,
+                ],
+              });
+            setFilter(1);
+            setQuery("");
+            location.hash = "orders";
+          }}
+          remove={
+            editing
+              ? () => {
+                  update(clear());
+                  setFilter(0);
+                  location.hash = "orders";
+                }
+              : undefined
+          }
+        />
+      );
   } else
     content = (
       <main className="wrap">
         <div className="heading">
           <h1>Мои заявки</h1>
-          <a className="action" href="#new">
+          <a
+            className="action"
+            href={Object.keys(cart).length ? "#cart" : "#new"}
+          >
             <Plus size={18} />
             Новая заявка
           </a>
@@ -366,6 +456,19 @@ export function Portal({
               />
             </label>
           </div>
+          {visibleCreated.map((d) => (
+            <a className="entry" key={d.id} href={"#created/" + d.id}>
+              <i>
+                <ClipboardList />
+              </i>
+              <div>
+                <b>Заявка № {d.id}</b>
+                <p>Позиций · {Object.keys(d.quantities).length}</p>
+              </div>
+              <span className="badge">Создана · Демо</span>
+              <ChevronRight />
+            </a>
+          ))}
           {visibleDrafts.map((d) => (
             <a className="entry" key={d.id} href={"#draft/" + d.id}>
               <i>
@@ -406,54 +509,70 @@ export function Portal({
               <ChevronRight />
             </a>
           ))}
-          {!filtered.length && !visibleDrafts.length && (
-            <p className="empty">
-              {filter === 1 && !query
-                ? "У вас пока нет черновиков"
-                : "Заявки не найдены"}
-            </p>
-          )}
+          {!visibleCreated.length &&
+            !filtered.length &&
+            !visibleDrafts.length && (
+              <p className="empty">
+                {filter === 1 && !query
+                  ? "У вас пока нет черновиков"
+                  : "Заявки не найдены"}
+              </p>
+            )}
         </article>
       </main>
     );
   return (
-    <Saved.Provider value={saved}>
-      <header>
-        <div className="wrap">
-          <a href="#orders" className="brand">
-            <img width="34" src="./logo.svg" alt="" />
-            СнабКонтур
-          </a>
-          <nav>
-            {nav.map(([k, label, Icon]) => (
-              <a
-                key={k}
-                href={"#" + k}
-                aria-current={active === k ? "page" : undefined}
-              >
-                <Icon size={17} />
-                {label}
-                {k === "favorites" && favorites.length > 0 && (
-                  <em>{favorites.length}</em>
-                )}
-              </a>
-            ))}
-          </nav>
-          <a href="#profile" className="payer">
-            <i>
-              <Building2 size={18} />
-            </i>
-            <span>{profile.name || o.payer.name}</span>
-          </a>
-        </div>
-      </header>
-      {warning && (
-        <p role="alert" className="wrap">
-          Хранилище браузера недоступно. Изменения действуют до перезагрузки.
-        </p>
-      )}
-      {content}
-    </Saved.Provider>
+    <CartContext.Provider value={{ qty: cart, change: changeCart }}>
+      <Saved.Provider value={saved}>
+        <header>
+          <div className="wrap">
+            <a href="#orders" className="brand">
+              <img width="34" src="./logo.svg" alt="" />
+              СнабКонтур
+            </a>
+            <nav>
+              {nav.map(([k, label, Icon]) => (
+                <a
+                  key={k}
+                  href={"#" + k}
+                  aria-current={active === k ? "page" : undefined}
+                >
+                  <Icon size={17} />
+                  {label}
+                  {k === "favorites" && favorites.length > 0 && (
+                    <em>{favorites.length}</em>
+                  )}
+                </a>
+              ))}
+            </nav>
+            <a
+              href="#cart"
+              className="cartLink"
+              aria-label="Корзина"
+              aria-current={page === "cart" ? "page" : undefined}
+            >
+              <ShoppingCart size={20} />
+              <span>Корзина</span>
+              {Object.keys(cart).length > 0 && (
+                <em>{Object.keys(cart).length}</em>
+              )}
+            </a>
+            <a href="#profile" className="payer">
+              <i>
+                <Building2 size={18} />
+              </i>
+              <span>{profile.name || o.payer.name}</span>
+            </a>
+          </div>
+        </header>
+        {warning && (
+          <p role="alert" className="wrap">
+            Хранилище браузера недоступно. Изменения действуют до перезагрузки.
+          </p>
+        )}
+        {content}
+      </Saved.Provider>
+    </CartContext.Provider>
   );
 }
 function Invoice({ order }: { order: Order }) {
@@ -548,73 +667,6 @@ function Profile({
           </a>
         </article>
       </div>
-    </main>
-  );
-}
-function Editor({
-  items,
-  initial,
-  editing,
-  save,
-  remove,
-}: {
-  items: Item[];
-  initial: Record<string, number>;
-  editing: boolean;
-  save: (v: Record<string, number>) => void;
-  remove: () => void;
-}) {
-  const [qty, setQty] = useState(initial);
-  const [confirm, setConfirm] = useState(false);
-  const selected = items.filter((i) => qty[i.id] > 0);
-  return (
-    <main className="wrap">
-      <a className="back" href="#orders">
-        ← Все заявки
-      </a>
-      <div className="heading">
-        <h1>{editing ? "Черновик" : "Новая заявка"}</h1>
-      </div>
-      <form
-        className="panel editor"
-        onSubmit={(e) => {
-          e.preventDefault();
-          save(Object.fromEntries(selected.map((i) => [i.id, qty[i.id]])));
-        }}
-      >
-        <h2>Товары из прошлых заявок</h2>
-        <p>
-          Укажите количество для нужных товаров. Черновик останется в браузере
-          без отправки поставщику.
-        </p>
-        {items.map((i) => (
-          <label key={i.id}>
-            {i.clientName}
-            <input
-              type="number"
-              min="0"
-              max="9999"
-              placeholder="0"
-              value={qty[i.id] ?? ""}
-              onChange={(e) => setQty({ ...qty, [i.id]: +e.target.value })}
-            />
-            {i.unit}
-          </label>
-        ))}
-        <button className="action" disabled={!selected.length}>
-          <Check size={18} />
-          Сохранить черновик ({selected.length})
-        </button>
-        {editing && (
-          <button
-            type="button"
-            className="remove"
-            onClick={() => (confirm ? remove() : setConfirm(true))}
-          >
-            {confirm ? "Подтвердить удаление" : "Удалить черновик"}
-          </button>
-        )}
-      </form>
     </main>
   );
 }

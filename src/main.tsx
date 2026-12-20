@@ -1,3 +1,4 @@
+import { useRowsMotion } from "./motion";
 import "./style.css";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -18,7 +19,8 @@ import {
   Clock3,
   CornerDownRight,
 } from "lucide-react";
-import { Portal, Favorite, money } from "./Portal";
+import { AddItem, money } from "./Cart";
+import { Portal, Favorite } from "./Portal";
 import { accountSchema, type Account, type Order } from "../contract";
 import { scenario, scenes, stages, type Scene } from "./scenarios";
 import "@fontsource-variable/inter";
@@ -219,6 +221,7 @@ function Cabinet({ order: o }: { order: Order }) {
 function Products({ scene: s }: { scene: Scene }) {
   const [filter, setFilter] = useState("all");
   const [q, setQ] = useState("");
+  useRowsMotion(filter);
   const rows = s.items.filter(
     (i) =>
       (filter === "all" || i.status === filter) &&
@@ -290,6 +293,7 @@ function Products({ scene: s }: { scene: Scene }) {
                       <CornerDownRight size={17} />
                       <span>{i.supplierName}</span>
                       <Favorite id={i.id} />
+                      <AddItem id={i.id} compact />
                     </>
                   ) : (
                     <span className="pending">

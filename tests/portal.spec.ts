@@ -57,17 +57,17 @@ test("Профиль, история, избранное и черновики",
   await page.reload();
   await expect(page.locator(".cards article")).toHaveCount(4);
   await page.locator(".cards .fav").first().click();
-  await page.getByText("Создать заявку").click();
+  await page.getByText("Все в корзину").click();
   await page.getByText(/Сохранить черновик/).click();
   await page.reload();
   await page.getByText(/Черновик от/).click();
-  await expect(page.locator("input[type=number]")).toHaveCount(10);
+  await expect(page.locator(".cartRow")).toHaveCount(3);
   await page.getByText("Удалить черновик").click();
   await page.getByText("Подтвердить удаление").click();
   await page.locator(".entry").first().click();
   await expect(page.locator("tbody tr")).toHaveCount(3);
   await page.getByText("Повторить заявку").click();
-  await expect(page.getByText(/Сохранить черновик/)).toContainText("(3)");
+  await expect(page.locator(".cartRow")).toHaveCount(3);
   await page.locator('nav a[href="#profile"]').click();
   await page.getByLabel("Имя и фамилия").fill("Иван Иванов");
   await page.getByText("Сохранить", { exact: true }).click();
@@ -75,4 +75,46 @@ test("Профиль, история, избранное и черновики",
   await expect(page.getByLabel("Имя и фамилия")).toHaveValue("Иван Иванов");
   await page.locator('nav a[href="#documents"]').click();
   await expect(page.locator(".download")).toBeVisible();
+});
+
+test("Корзина и создание заявки", async ({ page }) => {
+  await page.goto("./");
+  await page.getByText("Новая заявка").click();
+  await page.locator(".catalogRow .buy").first().click();
+  await page.locator(".catalogRow .buy").last().click();
+  await page.locator(".cartLink").click();
+  await page.reload();
+  await expect(page.locator(".cartRow")).toHaveCount(2);
+  await page.getByLabel("Увеличить количество").first().click();
+  await expect(page.locator(".summaryBox b")).toHaveText("4 076 ₽");
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: "shots/cart" + width + ".png" });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+  }
+  await page.getByLabel("Удалить товар").last().click();
+  await expect(page.locator(".cartRow")).toHaveCount(1);
+  await page.getByText("Создать заявку").click();
+  await expect(page.locator(".notice")).toBeVisible();
+  await page.reload();
+  await expect(page.locator(".cartRow")).toHaveCount(1);
+  await page.locator(".cartLink").click();
+  await expect(page.getByText("Корзина пуста")).toBeVisible();
+});
+test("Наведение и уменьшенное движение", async ({ page }) => {
+  await page.goto("./#favorites");
+  const card = page.locator(".cards article").first();
+  await expect(card).toBeVisible();
+  await page.waitForTimeout(900);
+  await card.hover();
+  await expect
+    .poll(() => card.evaluate((el) => getComputedStyle(el).transform))
+    .not.toBe("none");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await card.hover();
+  await expect(card).toHaveCSS("transform", "none");
 });
