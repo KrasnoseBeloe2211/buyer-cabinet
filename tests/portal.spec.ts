@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 test("Кабинет покупателя", async ({ page }) => {
-  await page.goto("./");
+  await page.goto("./#order/853933");
   const rows = page.locator("tbody tr");
   await expect(rows).toHaveCount(10);
   await expect(page.locator(".bill b")).toHaveText("131 786 ₽");
@@ -14,7 +14,7 @@ test("Кабинет покупателя", async ({ page }) => {
     ).toBe(width);
     await page.screenshot({ path: "shots/" + width + ".png" });
   }
-  await page.locator(".payer").click();
+  await page.locator("footer button").click();
   await expect(page.getByRole("dialog")).toContainText("buyer@example.com");
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: /В подборе/ }).click();
@@ -36,4 +36,43 @@ test("Кабинет покупателя", async ({ page }) => {
     await expect(page.locator(".download")).toHaveCount(id === "0" ? 0 : 1);
     await expect(page.locator(".active")).toHaveCount(id === "4" ? 0 : 1);
   }
+});
+test("Профиль, история, избранное и черновики", async ({ page }) => {
+  await page.goto("./");
+  await expect(page.locator(".entry")).toHaveCount(3);
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: "shots/home" + width + ".png" });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+  }
+  await page.locator(".primary").click();
+  await page
+    .getByRole("button", { name: "Добавить в избранное" })
+    .first()
+    .click();
+  await page.locator('nav a[href="#favorites"]').click();
+  await page.reload();
+  await expect(page.locator(".cards article")).toHaveCount(4);
+  await page.locator(".cards .fav").first().click();
+  await page.getByText("Создать заявку").click();
+  await page.getByText(/Сохранить черновик/).click();
+  await page.reload();
+  await page.getByText(/Черновик от/).click();
+  await expect(page.locator("input[type=number]")).toHaveCount(10);
+  await page.getByText("Удалить черновик").click();
+  await page.getByText("Подтвердить удаление").click();
+  await page.locator(".entry").first().click();
+  await expect(page.locator("tbody tr")).toHaveCount(3);
+  await page.getByText("Повторить заявку").click();
+  await expect(page.getByText(/Сохранить черновик/)).toContainText("(3)");
+  await page.locator('nav a[href="#profile"]').click();
+  await page.getByLabel("Имя и фамилия").fill("Иван Иванов");
+  await page.getByText("Сохранить", { exact: true }).click();
+  await page.reload();
+  await expect(page.getByLabel("Имя и фамилия")).toHaveValue("Иван Иванов");
+  await page.locator('nav a[href="#documents"]').click();
+  await expect(page.locator(".download")).toBeVisible();
 });

@@ -1,0 +1,531 @@
+a {
+  color: inherit;
+  text-decoration: none;
+}
+main.wrap {
+  padding-bottom: 32px;
+}
+nav,
+.payer,
+nav a,
+.action,
+.primary,
+.entry,
+.document {
+  display: flex;
+  align-items: center;
+}
+nav {
+  margin-left: 5%;
+  gap: 24px;
+  height: 100%;
+}
+nav a,
+.payer {
+  gap: 7px;
+  color: #516176;
+  font-weight: 550;
+  min-width: 0;
+}
+nav a {
+  height: 100%;
+  border-bottom: 3px solid transparent;
+  padding-top: 3px;
+}
+nav a:hover,
+.payer:hover,
+nav a[aria-current] {
+  color: var(--teal);
+}
+nav a[aria-current] {
+  border-color: #008b79;
+}
+em {
+  background: var(--light);
+  color: var(--teal);
+  font-size: 11px;
+  font-style: normal;
+  padding: 3px 6px;
+  border-radius: 8px;
+}
+.payer span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 205px;
+}
+.payer i {
+  flex: none;
+}
+.back {
+  display: inline-flex;
+  color: var(--teal);
+  margin-top: 22px;
+  font-weight: 550;
+}
+.back + .heading {
+  margin-top: 15px;
+}
+.back:hover {
+  text-decoration: underline;
+}
+.action {
+  display: inline-flex;
+  border-radius: 9px;
+  padding: 13px 18px;
+  font-weight: 600;
+  gap: 8px;
+  color: white;
+  background: #008b79;
+  justify-content: center;
+}
+.action:hover,
+.primary:hover .action {
+  background: #007566;
+  color: white;
+}
+.action:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.heading .action {
+  margin-left: auto;
+}
+.primary {
+  border: 1px solid #d5e7e5;
+  border-radius: 18px;
+  position: relative;
+  overflow: hidden;
+  padding: 26px 28px;
+  background: linear-gradient(112deg, white 27%, #dff6f1);
+}
+.primary:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#91cdbf 1px, transparent 1.2px) 0 0/14px 14px;
+  mask-image: linear-gradient(95deg, transparent 35%, #0007);
+}
+.primary div {
+  position: relative;
+  width: 65%;
+  z-index: 1;
+}
+.primary img {
+  position: absolute;
+  right: 2%;
+  width: 37%;
+  transition: 0.25s;
+}
+.primary:hover img {
+  transform: translateY(-3px);
+}
+.primary .badge {
+  width: fit-content;
+}
+.primary h2 {
+  margin: 12px 0;
+  font-size: 26px;
+}
+.primary strong {
+  color: var(--teal);
+}
+.primary p:first-of-type {
+  font-size: 16px;
+  color: #28394c;
+  margin-bottom: 3px;
+}
+.primary .action {
+  margin-top: 20px;
+}
+.accountBill b {
+  font-size: 36px;
+  letter-spacing: -1.3px;
+  margin: 15px 0 8px;
+}
+.accountBill p {
+  margin-bottom: 20px;
+}
+.entry {
+  border-top: 1px solid var(--line);
+  gap: 18px;
+  padding: 22px 26px;
+}
+.entry i,
+.document i {
+  background: #f1f5f8;
+  color: #607488;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  flex: none;
+}
+.entry div {
+  flex: 1;
+}
+.entry b {
+  font-weight: 600;
+  font-size: 15px;
+}
+.entry p {
+  margin-top: 5px;
+  font-size: 13px;
+}
+.entry strong {
+  width: 16%;
+  text-align: right;
+  font-size: 16px;
+  font-weight: 630;
+}
+.entry small {
+  margin-top: 4px;
+  font-weight: 450;
+}
+.entry > svg {
+  color: #8393a6;
+  width: 19px;
+}
+.entry:hover {
+  background: #f8fcfb;
+}
+.grey {
+  background: #eff3f7;
+  color: #526174;
+}
+.grey:before {
+  background: #8393a6;
+}
+.offer span {
+  flex: 1;
+}
+.fav {
+  flex: none;
+  color: #8192a5;
+  padding: 6px;
+  margin: -4px 0 -4px auto;
+  justify-content: center;
+  border-radius: 7px;
+}
+.fav:hover {
+  background: #feeef1;
+}
+.fav[aria-pressed="true"],
+.fav:hover {
+  color: #d84664;
+}
+.panel {
+  display: block;
+  background: white;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  min-width: 0;
+}
+.panel h2 + p {
+  margin-top: 10px;
+}
+.history {
+  margin-bottom: 20px;
+}
+.columns,
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.cards {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.cards .panel {
+  display: flex;
+  flex-direction: column;
+}
+.cards small {
+  margin-top: 18px;
+}
+.cards h3 {
+  margin: 8px 0;
+  line-height: 1.5;
+}
+.cards p {
+  margin-bottom: 20px;
+}
+.cards strong {
+  margin-top: auto;
+  font-size: 18px;
+}
+.document {
+  display: flex;
+  gap: 22px;
+}
+.document .download {
+  margin: 0;
+  padding: 0 20px;
+}
+.document strong,
+.document b {
+  font-size: 19px;
+  margin-left: auto;
+}
+.document .back {
+  margin: 8px 0;
+}
+.columns dl > div {
+  display: contents;
+}
+.columns dl {
+  grid-template-columns: max-content auto;
+}
+form label {
+  display: block;
+  margin: 20px 0;
+}
+form input {
+  display: block;
+  border: 1px solid #cfd9e3;
+  border-radius: 8px;
+  margin-top: 8px;
+  padding: 12px;
+  width: 100%;
+  font-size: 16px;
+}
+form input:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 2px var(--light);
+}
+form p[role] {
+  color: var(--teal);
+  margin-top: 10px;
+}
+.editor label {
+  display: grid;
+  grid-template-columns: 1fr 90px 30px;
+  gap: 12px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  margin: 0;
+  padding: 12px 0;
+}
+.editor input {
+  margin: 0;
+}
+.editor .action,
+.remove {
+  margin-top: 18px;
+}
+.remove {
+  color: #bb294c;
+  margin-left: 20px;
+}
+@media (max-width: 1120px) {
+  nav {
+    gap: 16px;
+    margin-left: 3%;
+  }
+  .payer span {
+    max-width: 130px;
+  }
+  .summary .primary {
+    padding: 22px;
+  }
+  .primary img {
+    width: 34%;
+  }
+  .products .toolbar {
+    gap: 12px;
+  }
+  .products .filters button {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 990px) {
+  .payer span {
+    display: none;
+  }
+  .products .toolbar {
+    flex-wrap: wrap;
+  }
+  .cards {
+    grid-template-columns: 1fr 1fr;
+  }
+  .document {
+    flex-wrap: wrap;
+  }
+  .primary img {
+    max-height: 88%;
+  }
+}
+@media (max-width: 920px) {
+  .accountBill {
+    display: grid !important;
+    grid-template-columns: 1fr 230px;
+    column-gap: 20px;
+  }
+  .accountBill p {
+    margin: 0;
+  }
+  .primary img {
+    width: 36%;
+  }
+  .entry {
+    padding: 16px;
+    gap: 12px;
+  }
+  .entry strong {
+    width: 20%;
+  }
+  .products .toolbar h2 {
+    width: auto;
+  }
+  .products .filters {
+    order: 0;
+  }
+}
+@media (max-width: 820px) {
+  header .wrap {
+    height: auto;
+    flex-wrap: wrap;
+    padding-top: 12px;
+  }
+  nav {
+    order: 3;
+    width: 100%;
+    margin: 8px 0 0;
+    justify-content: space-between;
+    gap: 0;
+    height: 48px;
+  }
+  .payer span {
+    display: inline;
+    max-width: 175px;
+  }
+  .products .filters {
+    order: 3;
+  }
+  .products .toolbar h2 {
+    width: 50%;
+  }
+  .columns {
+    grid-template-columns: 1fr;
+  }
+  .entry {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  .entry div {
+    grid-column: 1/-1;
+  }
+  .entry i,
+  .entry > svg {
+    display: none;
+  }
+  .entry strong {
+    width: auto;
+    font-size: 14px;
+  }
+  .entry .badge {
+    justify-self: start;
+  }
+}
+@media (max-width: 650px) {
+  .payer span {
+    display: none;
+  }
+  nav a {
+    flex-direction: column;
+    justify-content: center;
+    font-size: 11px;
+    gap: 4px;
+    position: relative;
+  }
+  nav {
+    height: 56px;
+    padding: 0 3px;
+  }
+  nav em {
+    position: absolute;
+    top: 2px;
+    left: 63%;
+    font-size: 10px;
+    padding: 1px 4px;
+  }
+  .heading .action {
+    font-size: 12px;
+    padding: 10px;
+    gap: 4px;
+  }
+  .summary .primary,
+  .panel {
+    padding: 18px 16px;
+  }
+  .primary h2 {
+    font-size: 20px;
+  }
+  .primary div {
+    width: 100%;
+  }
+  .primary img {
+    width: 32%;
+    top: 5%;
+    right: 0;
+  }
+  .primary p:first-of-type {
+    font-size: 14px;
+  }
+  .primary p:last-of-type {
+    margin-top: 14px;
+  }
+  .primary .action {
+    width: 100%;
+  }
+  .accountBill {
+    display: flex !important;
+  }
+  .accountBill b {
+    font-size: 29px;
+    margin: 10px 0;
+  }
+  .accountBill p {
+    font-size: 13px;
+    margin-bottom: 14px;
+  }
+  .cards {
+    grid-template-columns: 1fr;
+  }
+  .document {
+    gap: 12px;
+  }
+  .document i {
+    display: none;
+  }
+  .document b {
+    margin: 0;
+  }
+  .document .download {
+    width: 100%;
+  }
+  .products .toolbar h2 {
+    width: 100%;
+  }
+  .products .filters button {
+    padding: 9px 3px;
+    font-size: 11px;
+  }
+  .editor label {
+    grid-template-columns: 1fr 72px 22px;
+    gap: 7px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 370px) {
+  .primary img {
+    width: 25%;
+  }
+  .products .filters button {
+    font-size: 10px;
+  }
+  .heading .action {
+    font-size: 11px;
+    padding: 9px 6px;
+  }
+}

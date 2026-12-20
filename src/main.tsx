@@ -1,3 +1,4 @@
+import "./style.css";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import axios from "axios";
@@ -17,20 +18,18 @@ import {
   Clock3,
   CornerDownRight,
 } from "lucide-react";
-import { orderSchema, type Order } from "../contract";
+import { Portal, Favorite, money } from "./Portal";
+import { accountSchema, type Account, type Order } from "../contract";
 import { scenario, scenes, stages, type Scene } from "./scenarios";
 import "@fontsource-variable/inter";
-import "./style.css";
 
-const format = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 });
-const money = (n: number) => format.format(n / 100) + " ₽";
 function App() {
-  const [order, setOrder] = useState<Order>();
+  const [order, setOrder] = useState<Account>();
   const [error, setError] = useState(false);
   useEffect(() => {
     axios
-      .get("./api/order.json", { timeout: 15000 })
-      .then((r) => setOrder(orderSchema.parse(r.data)))
+      .get("./api/account.json", { timeout: 15000 })
+      .then((r) => setOrder(accountSchema.parse(r.data)))
       .catch(() => setError(true));
   }, []);
   if (!order)
@@ -46,7 +45,7 @@ function App() {
         )}
       </main>
     );
-  return <Cabinet order={order} />;
+  return <Portal account={order} Detail={Cabinet} Products={Products} />;
 }
 function Cabinet({ order: o }: { order: Order }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -69,27 +68,10 @@ function Cabinet({ order: o }: { order: Order }) {
   const p = o.payer;
   return (
     <>
-      <header>
-        <div className="wrap">
-          <div className="brand">
-            <img width="34" src="./logo.svg" alt="" />
-            СнабКонтур
-          </div>
-          <span className="subtitle">Кабинет покупателя</span>
-          <button
-            className="payer"
-            onClick={() => dialog.current?.showModal()}
-            aria-label="Реквизиты плательщика"
-          >
-            <i>
-              <Building2 size={19} />
-            </i>
-            <span>{p.name}</span>
-            <ChevronDown size={16} />
-          </button>
-        </div>
-      </header>
       <main className="wrap">
+        <a className="back" href="#orders">
+          ← Все заявки
+        </a>
         <div className="heading">
           <h1>Заявка № {o.number}</h1>
           <span className={"badge " + (id === 4 ? "done" : "")}>
@@ -306,7 +288,8 @@ function Products({ scene: s }: { scene: Scene }) {
                   {i.supplierName ? (
                     <>
                       <CornerDownRight size={17} />
-                      {i.supplierName}
+                      <span>{i.supplierName}</span>
+                      <Favorite id={i.id} />
                     </>
                   ) : (
                     <span className="pending">

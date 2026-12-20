@@ -63,3 +63,15 @@ export const orderSchema = z
     "Несогласованные суммы или количество",
   );
 export type Order = z.infer<typeof orderSchema>;
+export const accountSchema = z.object({
+  order: orderSchema,
+  history: z.array(
+    z.object({
+      number: z.string(),
+      title: z.string(),
+      ids: z.array(z.int().positive()).nonempty(),
+      stage: z.union([z.literal(3), z.literal(4)]),
+    }),
+  ),
+});
+export type Account = z.infer<typeof accountSchema>;
