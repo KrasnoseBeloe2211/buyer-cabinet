@@ -118,3 +118,28 @@ test("Наведение и уменьшенное движение", async ({ p
   await card.hover();
   await expect(card).toHaveCSS("transform", "none");
 });
+test("Избранное из каталога", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("./#new");
+  const hearts = page.locator(".catalogRow .fav");
+  await expect(hearts).toHaveCount(10);
+  await hearts.nth(1).click();
+  await hearts.last().click();
+  await expect(page.locator("nav em")).toHaveText("5");
+  await page.reload();
+  await expect(hearts.nth(1)).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".cartLink em")).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+  await page.locator('nav a[href="#favorites"]').click();
+  const pending = page
+    .locator(".cards article")
+    .filter({ hasText: "DN160/110" });
+  await expect(pending).toContainText("Цена по запросу");
+  await pending.locator(".fav").click();
+  await page.goto("./#new");
+  await expect(hearts.last()).toHaveAttribute("aria-pressed", "false");
+  await hearts.nth(1).click();
+  await expect(page.locator("nav em")).toHaveText("3");
+});

@@ -20,7 +20,8 @@ import {
   CornerDownRight,
 } from "lucide-react";
 import { AddItem, money } from "./Cart";
-import { Portal, Favorite } from "./Portal";
+import { Favorite } from "./Favorite";
+import { Portal } from "./Portal";
 import { accountSchema, type Account, type Order } from "../contract";
 import { scenario, scenes, stages, type Scene } from "./scenarios";
 import "@fontsource-variable/inter";

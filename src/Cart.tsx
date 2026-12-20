@@ -1,3 +1,4 @@
+import { Favorite } from "./Favorite";
 import { usePriceMotion } from "./motion";
 import { createContext, useContext, useState } from "react";
 import {
@@ -139,9 +140,12 @@ export function Catalog({
             <i>
               <Package size={20} />
             </i>
-            <div>
-              <b>{i.supplierName ?? i.clientName}</b>
-              <small>{i.supplierSku ?? "Нужен подбор"}</small>
+            <div className="catalogName">
+              <Favorite id={i.id} />
+              <div>
+                <b>{i.supplierName ?? i.clientName}</b>
+                <small>{i.supplierSku ?? "Нужен подбор"}</small>
+              </div>
             </div>
             <strong>
               {i.unitPriceKopecks === null

@@ -1,11 +1,6 @@
+import { Saved, Favorite } from "./Favorite";
 import { usePortalMotion } from "./motion";
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  type ComponentType,
-} from "react";
+import { useEffect, useState, type ComponentType } from "react";
 import {
   ClipboardList,
   Heart,
@@ -67,24 +62,6 @@ function load(order: Order): Local {
       created: [],
     };
   }
-}
-const Saved = createContext<{ ids: number[]; toggle: (id: number) => void }>({
-  ids: [],
-  toggle: () => {},
-});
-export function Favorite({ id }: { id: number }) {
-  const { ids, toggle } = useContext(Saved);
-  const saved = ids.includes(id);
-  return (
-    <button
-      className="fav"
-      aria-label={saved ? "Убрать из избранного" : "Добавить в избранное"}
-      aria-pressed={saved}
-      onClick={() => toggle(id)}
-    >
-      <Heart size={18} fill={saved ? "currentColor" : "none"} />
-    </button>
-  );
 }
 const nav = [
   ["orders", "Заявки", ClipboardList],
@@ -318,11 +295,13 @@ export function Portal({
                   </i>
                   <Favorite id={i.id} />
                 </div>
-                <small>{i.supplierSku}</small>
-                <h3>{i.supplierName}</h3>
+                <small>{i.supplierSku ?? "Нужен подбор"}</small>
+                <h3>{i.supplierName ?? i.clientName}</h3>
                 <p>{i.shippingEta}</p>
                 <strong>
-                  {money(i.unitPriceKopecks!)} / {i.unit}
+                  {i.unitPriceKopecks === null
+                    ? "Цена по запросу"
+                    : money(i.unitPriceKopecks) + " / " + i.unit}
                 </strong>
                 <AddItem id={i.id} />
                 <a className="back" href={primary}>
@@ -334,7 +313,7 @@ export function Portal({
         {!favorites.length && (
           <article className="panel">
             <h2>Пока нет избранных товаров</h2>
-            <p>Нажмите на сердце рядом с предложением поставщика.</p>
+            <p>Нажмите на сердце рядом с товаром в каталоге или заявке.</p>
             <a className="back" href={primary}>
               Открыть заявку →
             </a>

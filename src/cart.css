@@ -318,3 +318,22 @@ header .payer span {
     box-shadow: none;
   }
 }
+.catalogName {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.catalogName .fav {
+  order: 1;
+  flex: 0 0 42px;
+  height: 42px;
+  margin: 0 0 0 auto;
+}
+@media (max-width: 820px) {
+  .catalogName {
+    align-items: flex-start;
+  }
+  .catalogName .fav {
+    margin-top: -7px;
+  }
+}
