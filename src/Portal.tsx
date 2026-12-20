@@ -1,3 +1,11 @@
+import {
+  Delivery,
+  OrderDetails,
+  detailsSchema,
+  settingsSchema,
+  payerSchema,
+} from "./Delivery";
+import { phoneSchema } from "./phone";
 import { Saved, Favorite } from "./Favorite";
 import { usePortalMotion } from "./motion";
 import { useEffect, useState, type ComponentType } from "react";
@@ -33,11 +41,19 @@ const profileSchema = z.object({
   email: z.email(),
   phone: z.string().max(30),
 });
+const contactSchema = profileSchema.extend({ phone: phoneSchema });
 const quantitiesSchema = z.record(z.string(), z.int().min(1).max(9999));
 const localSchema = z.object({
+  settings: settingsSchema.optional(),
   cart: quantitiesSchema.default({}),
   created: z
-    .array(z.object({ id: z.string(), quantities: quantitiesSchema }))
+    .array(
+      z.object({
+        id: z.string(),
+        details: detailsSchema.optional(),
+        quantities: quantitiesSchema,
+      }),
+    )
     .default([]),
   favorites: z.array(z.int()),
   profile: profileSchema,
@@ -135,6 +151,18 @@ export function Portal({
       .toLowerCase()
       .includes(query.trim().toLowerCase());
   }
+  const settings = local.settings ?? {
+    payer: payerSchema.parse(o.payer),
+    addresses: [],
+    destination: null,
+  };
+  const delivery = (profile = false) => (
+    <Delivery
+      profile={profile}
+      settings={settings}
+      save={(settings) => update({ settings })}
+    />
+  );
   const saved = {
     ids: favorites,
     toggle: (id: number) =>
@@ -237,7 +265,7 @@ export function Portal({
   } else if (page === "profile")
     content = (
       <Profile
-        payer={o.payer}
+        details={delivery(true)}
         initial={profile}
         save={(p) => update({ profile: p })}
       />
@@ -323,7 +351,16 @@ export function Portal({
     );
   else if (page === "created" && createdOrder)
     content = (
-      <Basket items={o.items} qty={createdOrder.quantities} number={num} />
+      <Basket
+        items={o.items}
+        qty={createdOrder.quantities}
+        number={num}
+        details={
+          createdOrder.details && (
+            <OrderDetails details={createdOrder.details} />
+          )
+        }
+      />
     );
   else if (page === "cart" || page === "new" || (page === "draft" && draft)) {
     const editing = page === "cart" ? undefined : draft;
@@ -353,12 +390,23 @@ export function Portal({
           items={o.items}
           qty={qty}
           number={editing?.id}
+          details={delivery()}
           change={change}
           submit={() => {
             const id = "D-" + (created.length + 1);
             update({
               ...clear(),
-              created: [{ id, quantities: qty }, ...created],
+              created: [
+                {
+                  id,
+                  quantities: qty,
+                  details: {
+                    payer: settings.payer,
+                    destination: settings.destination,
+                  },
+                },
+                ...created,
+              ],
             });
             setFilter(0);
             setQuery("");
@@ -540,7 +588,7 @@ export function Portal({
               <i>
                 <Building2 size={18} />
               </i>
-              <span>{profile.name || o.payer.name}</span>
+              <span>{profile.name || settings.payer.name}</span>
             </a>
           </div>
         </header>
@@ -567,15 +615,18 @@ function Invoice({ order }: { order: Order }) {
   );
 }
 function Profile({
-  payer: p,
+  details,
   initial,
   save,
 }: {
-  payer: Order["payer"];
+  details: React.ReactNode;
   initial: Local["profile"];
   save: (v: Local["profile"]) => void;
 }) {
   const [status, setStatus] = useState("");
+  const [phone, setPhone] = useState(initial.phone);
+  const parsed = phoneSchema.safeParse(phone);
+  const phoneError = parsed.error?.issues[0]?.message;
   return (
     <main className="wrap">
       <div className="heading">
@@ -589,11 +640,18 @@ function Profile({
             onChange={() => setStatus("")}
             onSubmit={(e) => {
               e.preventDefault();
-              const result = profileSchema.safeParse(
+              if (!parsed.success) {
+                e.currentTarget
+                  .querySelector<HTMLInputElement>("input[name=phone]")
+                  ?.focus();
+                return;
+              }
+              const result = contactSchema.safeParse(
                 Object.fromEntries(new FormData(e.currentTarget)),
               );
               if (!result.success)
                 return setStatus("Проверьте контактные данные");
+              setPhone(result.data.phone);
               save(result.data);
               setStatus("Изменения сохранены");
             }}
@@ -617,34 +675,32 @@ function Profile({
                 type="tel"
                 name="phone"
                 maxLength={30}
-                defaultValue={initial.phone}
+                value={phone}
+                autoComplete="tel"
+                placeholder="+7 (___) ___-__-__"
+                aria-invalid={!!phoneError}
+                aria-describedby="phone-help"
+                onChange={(e) => setPhone(e.target.value)}
+                onBlur={() => {
+                  if (parsed.success) setPhone(parsed.data);
+                }}
               />
             </label>
+            <small
+              id="phone-help"
+              aria-live="polite"
+              className={phoneError ? "invalid" : ""}
+            >
+              {phoneError ??
+                (phone.trim()
+                  ? "Формат номера верный"
+                  : "Необязательно. Введите +7, 8 или 10 цифр без кода страны.")}
+            </small>
             <button className="action">Сохранить</button>
             <p role="status">{status}</p>
           </form>
         </article>
-        <article className="panel">
-          <h2>Реквизиты плательщика</h2>
-          <h3>{p.name}</h3>
-          <dl>
-            {Object.entries({
-              ИНН: p.inn,
-              КПП: p.kpp,
-              Адрес: p.address,
-              "Эл. почта": p.email,
-            }).map(([k, v]) => (
-              <div key={k}>
-                <dt>{k}</dt>
-                <dd>{v}</dd>
-              </div>
-            ))}
-          </dl>
-          <p>{p.note}</p>
-          <a className="back" href="#documents">
-            Мои документы →
-          </a>
-        </article>
+        {details}
       </div>
     </main>
   );

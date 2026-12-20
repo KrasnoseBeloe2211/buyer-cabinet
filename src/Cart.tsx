@@ -181,6 +181,7 @@ type Props = {
   submit?: () => void;
   remove?: () => void;
   number?: string;
+  details?: React.ReactNode;
 };
 export function Basket({
   items,
@@ -190,6 +191,7 @@ export function Basket({
   submit,
   remove,
   number,
+  details,
 }: Props) {
   const [confirm, setConfirm] = useState(false);
   const rows = items.filter((i) => qty[i.id]);
@@ -232,44 +234,47 @@ export function Basket({
         </article>
       ) : (
         <div className="basket">
-          <article className="products">
-            {rows.map((i) => (
-              <div className="cartRow" key={i.id}>
-                <div>
-                  <b>{i.supplierName ?? i.clientName}</b>
-                  <small>
+          <div className="checkout">
+            <article className="products">
+              {rows.map((i) => (
+                <div className="cartRow" key={i.id}>
+                  <div>
+                    <b>{i.supplierName ?? i.clientName}</b>
+                    <small>
+                      {i.unitPriceKopecks === null
+                        ? "Нужен подбор"
+                        : money(i.unitPriceKopecks) + " / " + i.unit}
+                    </small>
+                  </div>
+                  {change ? (
+                    <Counter
+                      n={qty[i.id]}
+                      set={(n) => change(changeCount(qty, i.id, n))}
+                    />
+                  ) : (
+                    <span>
+                      {qty[i.id]} {i.unit}
+                    </span>
+                  )}
+                  <strong>
                     {i.unitPriceKopecks === null
-                      ? "Нужен подбор"
-                      : money(i.unitPriceKopecks) + " / " + i.unit}
-                  </small>
+                      ? "По запросу"
+                      : money(i.unitPriceKopecks * qty[i.id])}
+                  </strong>
+                  {change && (
+                    <button
+                      className="trash"
+                      aria-label="Удалить товар"
+                      onClick={() => change(changeCount(qty, i.id, 0))}
+                    >
+                      <Trash2 size={18} />
+                    </button>
+                  )}
                 </div>
-                {change ? (
-                  <Counter
-                    n={qty[i.id]}
-                    set={(n) => change(changeCount(qty, i.id, n))}
-                  />
-                ) : (
-                  <span>
-                    {qty[i.id]} {i.unit}
-                  </span>
-                )}
-                <strong>
-                  {i.unitPriceKopecks === null
-                    ? "По запросу"
-                    : money(i.unitPriceKopecks * qty[i.id])}
-                </strong>
-                {change && (
-                  <button
-                    className="trash"
-                    aria-label="Удалить товар"
-                    onClick={() => change(changeCount(qty, i.id, 0))}
-                  >
-                    <Trash2 size={18} />
-                  </button>
-                )}
-              </div>
-            ))}
-          </article>
+              ))}
+            </article>
+            {details}
+          </div>
           <article className="panel summaryBox">
             <h2>{change ? "Ваша заявка" : "Состав заявки"}</h2>
             <p>Позиций · {rows.length}</p>

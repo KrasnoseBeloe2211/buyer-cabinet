@@ -529,3 +529,14 @@ form p[role] {
     padding: 9px 6px;
   }
 }
+#phone-help {
+  margin: -12px 0 20px;
+  line-height: 1.5;
+}
+#phone-help.invalid {
+  color: #b32642;
+}
+.columns input[aria-invalid="true"] {
+  border-color: #d84664;
+  box-shadow: 0 0 0 2px #d8466414;
+}
