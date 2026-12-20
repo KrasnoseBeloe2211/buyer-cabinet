@@ -1,0 +1,8 @@
+node_modules/
+dist/
+build/
+test-results/
+.taste-skill/
+.env*
+*.log
+shots/

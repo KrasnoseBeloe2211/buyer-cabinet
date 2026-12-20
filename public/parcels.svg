@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 172">
+<defs>
+<linearGradient id="l" x2="1" y2="1"><stop stop-color="#f8ce98"/><stop offset="1" stop-color="#dea365"/></linearGradient>
+<linearGradient id="r" x2="1" y2=".6"><stop stop-color="#bf7c42"/><stop offset="1" stop-color="#e6ab70"/></linearGradient>
+<linearGradient id="t" x2=".8" y2="1"><stop stop-color="#ffe4ba"/><stop offset="1" stop-color="#f3bf83"/></linearGradient>
+<linearGradient id="glass" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#92e2da" stop-opacity=".85"/></linearGradient>
+<linearGradient id="rim" x2="1" y2="1"><stop stop-color="#35dcc0"/><stop offset=".6" stop-color="#009e8b"/><stop offset="1" stop-color="#016257"/></linearGradient>
+<filter id="s" x="-60%" y="-60%" width="230%" height="230%"><feGaussianBlur stdDeviation="5"/></filter>
+<g id="box" stroke-linejoin="round">
+<path d="M0 25 62 0l65 25-63 28Z" fill="url(#t)"/>
+<path d="M0 25 64 52v66L0 89Z" fill="url(#l)"/>
+<path d="m64 52 63-27v64l-63 29Z" fill="url(#r)"/>
+<path d="m31 12 64 27v18" fill="none" stroke="#a4632b" stroke-opacity=".5"/>
+<path d="m25 36 63-26 14 5-64 27Z" fill="#42c1a8"/>
+<path d="m25 36 13 6v20l-4-4-3 1-6-4Z" fill="#008878"/>
+<path d="m78 66 34-15v23L78 89Z" fill="#fffdf3"/>
+<path d="m82 70 17-8m-17 12 24-11m-24 16 24-11" stroke="#84715a" stroke-width="2"/>
+<path d="m9 82 16 7m-12-8v-9l-3 2m3-2 3 5m5 7v-9l-3 2m3-2 3 5" fill="none" stroke="#91572e" stroke-width="1.8"/>
+</g></defs>
+<ellipse cx="136" cy="135" rx="108" ry="15" fill="#185c58" opacity=".16" filter="url(#s)"/>
+<use href="#box" transform="translate(95 8) scale(1.09)"/>
+<use href="#box" transform="translate(35 64) scale(.8)"/>
+<g transform="translate(175 99) rotate(-8)">
+<path d="M21 25 55 65" stroke="#073e43" stroke-width="18" stroke-linecap="round"/>
+<path d="M31 34 56 63" stroke="url(#rim)" stroke-width="16" stroke-linecap="round"/>
+<path d="M36 34 58 60" stroke="#35bbaa" stroke-width="3" stroke-linecap="round"/>
+<circle r="39" cx="-3" cy="2" fill="#075856"/>
+<circle r="38" fill="url(#rim)"/>
+<circle r="30" fill="url(#glass)" stroke="#006a63" stroke-width="3"/>
+<path d="M-21-3Q-18-18-3-21" fill="none" stroke="white" opacity=".95" stroke-width="5" stroke-linecap="round"/>
+</g></svg>

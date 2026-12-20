@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: buyer-cabinet-853933
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/order.json
